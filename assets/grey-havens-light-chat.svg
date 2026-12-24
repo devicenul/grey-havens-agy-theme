@@ -80,6 +80,21 @@
       0%, 100% { opacity: 0.28; transform: scale(0.82); }
       50% { opacity: 1; transform: scale(1.2); }
     }
+    @keyframes wakeFlow {
+      from { stroke-dashoffset: 64; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes hullRipple {
+      0% { transform: scale(0.92); opacity: 0; }
+      25% { opacity: 0.28; }
+      80% { opacity: 0.12; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .wake-flow-1 { stroke-dasharray: 12 14 7 15 6 10; animation: wakeFlow 8.2s linear infinite; }
+    .wake-flow-2 { stroke-dasharray: 10 16 6 14 8 10; animation: wakeFlow 9.6s linear infinite -3.1s; }
+    .hull-ripple-a { transform-box: fill-box; transform-origin: center; animation: hullRipple 6.4s ease-out infinite; }
+    .hull-ripple-b { transform-box: fill-box; transform-origin: center; animation: hullRipple 7.6s ease-out infinite -1.2s; }
+    .hull-ripple-c { transform-box: fill-box; transform-origin: center; animation: hullRipple 8.7s ease-out infinite -2.9s; }
     .mist-drift { animation: mistDrift 36s ease-in-out infinite; }
     .beacon-a { animation: beaconPulse 5.2s ease-in-out infinite; }
     .beacon-b { animation: beaconPulse 6.4s ease-in-out infinite; }
@@ -108,7 +123,28 @@
       <g transform="translate(820,152) scale(0.72)"><g class="gull-a" style="animation-duration:52.0s;animation-delay:-24.0s"><path d="M -7 1 Q -3.5 -2.8 0 0 Q 3.5 -2.8 7 1" fill="none" stroke="#f7f2eb" stroke-width="1.35" stroke-linecap="round" class="gull-flap"/></g></g>
     </g>
 
-    <!-- 3. Soft Drifting Western Sea-Mist -->
+    <!-- 3. Subtle Ship Wakes and Moored-Hull Water Ripples -->
+    <g id="ship-water-fx" style="mix-blend-mode:screen" filter="url(#blurTight)">
+      <!-- Central sailing swan-ship: gentle moving V-wake flowing aft (right-to-left) -->
+      <path d="M 654 520 Q 598 522 505 514" fill="none" stroke="#fff5e2"
+            stroke-width="1.35" stroke-linecap="round" opacity="0.34" class="wake-flow-1"/>
+      <path d="M 650 524 Q 592 532 512 535" fill="none" stroke="#ffe8c8"
+            stroke-width="1.15" stroke-linecap="round" opacity="0.28" class="wake-flow-2"/>
+      <!-- Soft bow-wave ripple at the central ship's waterline -->
+      <ellipse cx="648" cy="521" rx="14" ry="2.6" fill="none" stroke="#fff6e5"
+               stroke-width="0.9" class="hull-ripple-a"/>
+      <!-- Gentle harbour water lapping around the moored left & right swan-ships -->
+      <ellipse cx="352" cy="558" rx="52" ry="6.5" fill="none" stroke="#ffeed6"
+               stroke-width="0.95" class="hull-ripple-b"/>
+      <ellipse cx="352" cy="560" rx="44" ry="5.0" fill="none" stroke="#ffe4c0"
+               stroke-width="0.8" class="hull-ripple-b" style="animation-delay:-3.8s"/>
+      <ellipse cx="1012" cy="558" rx="52" ry="6.5" fill="none" stroke="#ffeed6"
+               stroke-width="0.95" class="hull-ripple-c"/>
+      <ellipse cx="1012" cy="560" rx="44" ry="5.0" fill="none" stroke="#ffe4c0"
+               stroke-width="0.8" class="hull-ripple-c" style="animation-delay:-4.3s"/>
+    </g>
+
+    <!-- 4. Soft Drifting Western Sea-Mist -->
     <g id="harbour-mist" style="mix-blend-mode:screen" filter="url(#blurSoft)">
       <ellipse cx="680" cy="406" rx="280" ry="34" fill="url(#seaMistGrad)" class="mist-drift"/>
       <ellipse cx="330" cy="395" rx="145" ry="26" fill="url(#seaMistGrad)" class="mist-drift" style="animation-delay:-16s"/>
