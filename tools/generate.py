@@ -75,7 +75,7 @@ THEME_LIGHT = {
         "chat": {
             "src": "assets/grey-havens-light-chat.svg",
             "rendering": "auto",
-            "opacity": 0.34,
+            "opacity": 0.44,
         },
     },
 }
@@ -187,7 +187,7 @@ def check_wcag(theme: dict) -> bool:
 
 
 def build_harbour_beacons() -> str:
-    """Glowing lighthouse beacons and quay lanterns in Dark mode."""
+    """Glowing lighthouse beacons, quay lanterns, and Elven ship deck lanterns in Dark mode."""
     beacons = [
         (418, 314, 5.5, 32, 5.2, -0.4, "beacon-a"),
         (938, 314, 5.5, 32, 6.4, -2.9, "beacon-b"),
@@ -197,6 +197,10 @@ def build_harbour_beacons() -> str:
         (854, 480, 2.8, 15, 6.1, -3.8, "beacon-b"),
         (234, 494, 3.2, 18, 5.3, -0.9, "beacon-a"),
         (1192, 514, 3.2, 18, 6.9, -4.2, "beacon-b"),
+        # Warm glowing deck lanterns on the moored & harbour Elven swan-ships
+        (352, 526, 2.6, 15, 4.9, -1.3, "beacon-a"),
+        (616, 496, 2.6, 16, 5.7, -3.1, "beacon-b"),
+        (1012, 526, 2.6, 15, 6.3, -2.2, "beacon-a"),
     ]
     out = []
     for cx, cy, rc, rh, dur, delay, cls in beacons:
@@ -207,21 +211,6 @@ def build_harbour_beacons() -> str:
             f"</g>"
         )
     return "\n      ".join(out)
-
-
-def build_sea_glints(is_dark: bool) -> str:
-    col = "#c8e4ff" if is_dark else "#ffe8b0"
-    glints = [
-        (782, 438, 26, 3.8, -0.4), (776, 474, 34, 4.5, -1.9),
-        (788, 514, 42, 5.1, -3.2), (772, 558, 48, 4.2, -1.1),
-        (790, 606, 56, 5.7, -2.7), (766, 658, 64, 4.9, -0.8),
-        (648, 520, 28, 5.4, -2.3), (664, 588, 36, 4.7, -3.5),
-    ]
-    return "\n      ".join(
-        f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="1.8" fill="{col}" class="sea-glint" '
-        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        for x, y, rx, dur, delay in glints
-    )
 
 
 def build_gulls() -> str:
@@ -257,14 +246,11 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     y_shift = -46 if surface == "home" else 0
 
     beacons_xml = build_harbour_beacons() if is_dark else ""
-    glints_xml = build_sea_glints(is_dark)
     gulls_xml = "" if is_dark else build_gulls()
     stars_xml = build_stars() if is_dark else ""
 
     base_bg = "#0c111b" if is_dark else "#eeeae4"
     img_filter = ' filter="url(#nightGrade)"' if is_dark else ' filter="url(#dayRichness)"'
-    sail_fill = "#d8e6f5" if is_dark else "#fffaf0"
-    hull_fill = "#b8cce0" if is_dark else "#efe4d2"
 
     extra_fade = (
         '<rect x="0" y="545" width="1344" height="211" fill="url(#homeBottomFade)"/>'
@@ -301,11 +287,11 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <feGaussianBlur stdDeviation="1.4"/>
     </filter>
     <filter id="dayRichness" color-interpolation-filters="sRGB">
-      <feColorMatrix type="saturate" values="1.10" result="sat"/>
+      <feColorMatrix type="saturate" values="1.18" result="sat"/>
       <feComponentTransfer in="sat">
-        <feFuncR type="linear" slope="0.93" intercept="-0.01"/>
-        <feFuncG type="linear" slope="0.92" intercept="-0.01"/>
-        <feFuncB type="linear" slope="0.93" intercept="-0.01"/>
+        <feFuncR type="linear" slope="0.87" intercept="-0.02"/>
+        <feFuncG type="linear" slope="0.86" intercept="-0.02"/>
+        <feFuncB type="linear" slope="0.87" intercept="-0.02"/>
       </feComponentTransfer>
     </filter>
     <filter id="nightGrade" color-interpolation-filters="sRGB">
@@ -321,6 +307,11 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="42%" stop-color="#e8b254" stop-opacity="0.42"/>
       <stop offset="100%" stop-color="#9e6818" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="seaMistGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{"#a8c4e4" if is_dark else "#ffeed6"}" stop-opacity="{"0.14" if is_dark else "0.22"}"/>
+      <stop offset="65%" stop-color="{"#6e8cb4" if is_dark else "#f0d8be"}" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="{"#324664" if is_dark else "#d8c4b0"}" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="{base_bg}" stop-opacity="0"/>
       <stop offset="48%" stop-color="{base_bg}" stop-opacity="0.72"/>
@@ -335,22 +326,10 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
   </defs>
 
   <style>
-    /* Departing White Elven Swan-Ship Sailing West into the Sea-Mist (96s voyage) */
-    @keyframes elvenVoyage {{
-      0% {{ transform: translate(632px, 646px) scale(1.0); opacity: 0; }}
-      8% {{ transform: translate(636px, 622px) scale(0.92); opacity: 0.94; }}
-      35% {{ transform: translate(646px, 540px) scale(0.66); opacity: 0.92; }}
-      66% {{ transform: translate(658px, 464px) scale(0.40); opacity: 0.78; }}
-      88% {{ transform: translate(668px, 412px) scale(0.22); opacity: 0.28; }}
-      96%, 100% {{ transform: translate(672px, 398px) scale(0.16); opacity: 0; }}
-    }}
-    @keyframes shipRock {{
-      0%, 100% {{ transform: rotate(-1.2deg) translateY(0px); }}
-      50% {{ transform: rotate(1.2deg) translateY(-1.5px); }}
-    }}
-    @keyframes seaGlint {{
-      0%, 100% {{ opacity: 0.18; transform: scaleX(0.85); }}
-      50% {{ opacity: 0.72; transform: scaleX(1.18); }}
+    /* Gentle Harbour Sea-Mist, Lighthouse Beacons, Coastal Gulls and Stars */
+    @keyframes mistDrift {{
+      0%, 100% {{ transform: translateX(-28px); opacity: 0.45; }}
+      50% {{ transform: translateX(32px); opacity: 0.82; }}
     }}
     @keyframes beaconPulse {{
       0%, 100% {{ opacity: 0.72; }}
@@ -378,9 +357,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       0%, 100% {{ opacity: 0.28; transform: scale(0.82); }}
       50% {{ opacity: 1; transform: scale(1.2); }}
     }}
-    .elven-voyage {{ animation: elvenVoyage 96s linear infinite -28s; }}
-    .ship-rock {{ transform-box: fill-box; transform-origin: center bottom; animation: shipRock 4.8s ease-in-out infinite; }}
-    .sea-glint {{ transform-box: fill-box; transform-origin: center; animation: seaGlint 4.6s ease-in-out infinite; }}
+    .mist-drift {{ animation: mistDrift 36s ease-in-out infinite; }}
     .beacon-a {{ animation: beaconPulse 5.2s ease-in-out infinite; }}
     .beacon-b {{ animation: beaconPulse 6.4s ease-in-out infinite; }}
     .gull-a {{ animation: gullGlideA 44s ease-in-out infinite; }}
@@ -390,7 +367,6 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
-      .elven-voyage {{ transform: translate(646px, 540px) scale(0.66); opacity: 0.90; }}
       .beacon-a, .beacon-b {{ opacity: 0.88; }}
       .star-twinkle {{ opacity: 0.8; }}
     }}
@@ -403,24 +379,11 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"{img_filter}/>
     {mode_fx}
 
-    <!-- 3. Shimmering Sea Reflections -->
-    <g id="sea-glints" style="mix-blend-mode:screen" filter="url(#blurTight)">
-      {glints_xml}
-    </g>
-
-    <!-- 4. Departing White Elven Swan-Ship + Soft Water Reflection -->
-    <g class="elven-voyage">
-      <g class="ship-rock">
-        <!-- Soft water reflection -->
-        <ellipse cx="0" cy="7" rx="18" ry="3.2" fill="{sail_fill}" opacity="0.28" filter="url(#blurTight)"/>
-        <!-- Graceful swan-prow hull -->
-        <path d="M -22 0 Q -14 6 0 6 Q 14 6 22 0 Q 25 -6 27 -10 Q 22 -3 16 -1 L -16 -1 Q -20 -3 -22 0 Z" fill="{hull_fill}"/>
-        <!-- Billowing white Elven sail -->
-        <path d="M -2 -3 L -2 -34 Q 14 -24 12 -5 Q 4 -3 -2 -3 Z" fill="{sail_fill}" opacity="0.96"/>
-        <path d="M -4 -3 L -4 -28 Q -13 -19 -11 -5 Q -7 -3 -4 -3 Z" fill="{sail_fill}" opacity="0.82"/>
-        <!-- Tiny warm prow lantern -->
-        <circle cx="0" cy="-2" r="2.2" fill="#ffe294" opacity="0.9" filter="url(#blurTight)"/>
-      </g>
+    <!-- 3. Soft Drifting Western Sea-Mist -->
+    <g id="harbour-mist" style="mix-blend-mode:screen" filter="url(#blurSoft)">
+      <ellipse cx="680" cy="406" rx="280" ry="34" fill="url(#seaMistGrad)" class="mist-drift"/>
+      <ellipse cx="330" cy="395" rx="145" ry="26" fill="url(#seaMistGrad)" class="mist-drift" style="animation-delay:-16s"/>
+      <ellipse cx="1020" cy="395" rx="145" ry="26" fill="url(#seaMistGrad)" class="mist-drift" style="animation-delay:-9s"/>
     </g>
   </g>
 
