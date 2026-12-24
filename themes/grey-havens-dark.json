@@ -1,0 +1,57 @@
+{
+  "id": "grey-havens-dark",
+  "label": "The Grey Havens",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0c111b",
+    "foreground": "#e5ecf5",
+    "primary": "#ebb966",
+    "primaryForeground": "#140f06",
+    "codeForeground": "#f2d694",
+    "sidebar": "#101724",
+    "card": "#151e2e",
+    "homeGlow": "#94c4eb26",
+    "border": "#a4bce01f",
+    "cardBorder": "#a4bce029",
+    "link": "#84c2eb",
+    "success": "#74cc9e",
+    "warning": "#f2c25c",
+    "error": "#f07572",
+    "sidebarStrong": "#090d16",
+    "cardStrong": "#1b263b",
+    "borderStrong": "#b4ccf045",
+    "cardBorderStrong": "#c2d8fa54"
+  },
+  "syntax": {
+    "comment": "#7f90ab",
+    "punctuation": "#9baac2",
+    "property": "#84c2eb",
+    "deleted": "#f07572",
+    "inserted": "#74cc9e",
+    "tag": "#ebb966",
+    "constant": "#f2c25c",
+    "number": "#f2ad68",
+    "string": "#8fd4ae",
+    "attrName": "#ebd28a",
+    "builtin": "#78cbd6",
+    "operator": "#d4aa74",
+    "variable": "#e5ecf5",
+    "attrValue": "#8fd4ae",
+    "keyword": "#c4a4f0",
+    "function": "#f0b86c",
+    "className": "#f2d694",
+    "regex": "#e38ca8"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/grey-havens-dark-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/grey-havens-dark-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.74
+    }
+  }
+}
