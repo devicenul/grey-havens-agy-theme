@@ -239,12 +239,15 @@ def build_harbour_beacons() -> str:
 
 
 def build_gulls() -> str:
-    """Slow coastal gulls with per-gull coprime glide & flap durations (Light Home only)."""
+    """Slow coastal gulls: a loose 2-gull pair gliding together plus solo gulls on coprime cycles (Light Home only)."""
     # (x, y, scale, glide_dur, glide_delay, cls, flap_dur, flap_delay)
     gulls = [
-        (280, 188, 0.95, 41.3, -6.7, "gull-a", 1.13, -0.24),
-        (316, 202, 0.78, 47.9, -19.3, "gull-b", 1.31, -0.71),
-        (820, 152, 0.72, 53.7, -31.1, "gull-a", 1.47, -0.43),
+        # Loose 2-gull pair sharing a 41.3s glide thermal with slight phase & wing-flap offset
+        (272, 184, 0.94, 41.3, -6.7, "gull-a", 1.13, -0.24),
+        (298, 196, 0.82, 41.3, -7.4, "gull-a", 1.21, -0.68),
+        # Solo coastal gulls on coprime glide cycles
+        (815, 148, 0.72, 53.7, -31.1, "gull-a", 1.47, -0.43),
+        (470, 212, 0.78, 61.9, -19.3, "gull-b", 1.31, -0.79),
     ]
     return "\n      ".join(
         f'<g transform="translate({x},{y}) scale({sc:.2f})">'
@@ -255,6 +258,89 @@ def build_gulls() -> str:
         f"</g></g>"
         for x, y, sc, g_dur, g_del, cls, f_dur, f_del in gulls
     )
+
+
+def build_dock_water_motion(is_dark: bool, is_home: bool) -> str:
+    """Gentle dockside waterline slosh arcs, piling laps, and reflected hull/lantern water-sheen under both moored boats."""
+    slosh_hi = "#c2e0f0" if is_dark else "#fff4df"
+    slosh_lo = "#9ec4da" if is_dark else "#ffe4be"
+    slosh_op = ("0.82" if is_dark else "0.86") if is_home else ("0.44" if is_dark else "0.48")
+    sheen_op = ("0.74" if is_dark else "0.78") if is_home else ("0.38" if is_dark else "0.42")
+
+    # (path_d, stroke_color, stroke_width, cls, dur, delay)
+    arcs = [
+        # Left moored swan-boat hull waterline & inner dock pilings
+        ("M 294 556 Q 352 567 414 552", slosh_hi, 1.15, "dock-slosh-a", 5.3, -1.1),
+        ("M 302 563 Q 354 573 406 560", slosh_lo, 0.95, "dock-slosh-b", 7.9, -3.7),
+        ("M 268 572 Q 338 584 422 570", slosh_hi, 0.90, "dock-slosh-a", 6.7, -2.4),
+        ("M 218 627 Q 286 635 352 628", slosh_lo, 0.85, "dock-slosh-b", 9.1, -5.3),
+        # Right moored swan-boat hull waterline & inner dock pilings
+        ("M 946 552 Q 1008 567 1068 556", slosh_hi, 1.15, "dock-slosh-b", 6.7, -1.9),
+        ("M 956 560 Q 1008 573 1060 563", slosh_lo, 0.95, "dock-slosh-a", 9.1, -4.8),
+        ("M 936 570 Q 1018 584 1090 572", slosh_hi, 0.90, "dock-slosh-b", 5.3, -2.9),
+        ("M 1004 628 Q 1072 635 1138 627", slosh_lo, 0.85, "dock-slosh-a", 7.9, -6.1),
+    ]
+    arc_xml = "\n        ".join(
+        f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{sw:.2f}" stroke-linecap="round" '
+        f'class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        for d, col, sw, cls, dur, delay in arcs
+    )
+
+    # Reflected hull & deck-lantern water-sheen undulations right under both moored vessels
+    # (cx, cy, rx, ry, dur, delay)
+    sheens = [
+        (352, 566, 56, 7.5, 5.3, -0.8),
+        (348, 574, 42, 5.2, 7.9, -4.1),
+        (1012, 566, 56, 7.5, 6.7, -2.3),
+        (1016, 574, 42, 5.2, 9.1, -5.7),
+    ]
+    sheen_xml = "\n        ".join(
+        f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#hullSheenGrad)" '
+        f'class="hull-sheen" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        for cx, cy, rx, ry, dur, delay in sheens
+    )
+
+    return (
+        f'<g id="dock-hull-sheen" opacity="{sheen_op}" style="mix-blend-mode:screen">\n'
+        f'        {sheen_xml}\n'
+        f'      </g>\n'
+        f'      <g id="dock-water-slosh" opacity="{slosh_op}" style="mix-blend-mode:screen" filter="url(#blurTight)">\n'
+        f'        {arc_xml}\n'
+        f'      </g>'
+    )
+
+
+def build_beacon_water_reflections(is_dark: bool, is_home: bool) -> str:
+    """Softly shifting vertical/rippling reflection streaks beneath the two lighthouse towers and quay lanterns."""
+    group_op = ("0.80" if is_home else "0.46") if is_dark else ("0.34" if is_home else "0.20")
+    # Synced to lighthouse-breath (5.3s/-0.7s, 6.7s/-2.9s) and quay-flicker (4.3s/-2.1s, 5.7s/-3.8s)
+    # (cx, top_y, height, base_w, dur, delay, ripples)
+    columns = [
+        # Left lighthouse tower reflection column (x=418)
+        (418, 526, 126, 20, 5.3, -0.7, [(536, 13, 1.5, 4.1, -0.6), (562, 16, 1.7, 5.9, -2.1), (594, 19, 1.8, 6.7, -3.4), (628, 15, 1.6, 7.3, -1.5)]),
+        # Right lighthouse tower reflection column (x=938)
+        (938, 526, 126, 20, 6.7, -2.9, [(536, 13, 1.5, 4.7, -1.3), (562, 16, 1.7, 6.1, -2.8), (594, 19, 1.8, 7.1, -4.2), (628, 15, 1.6, 5.3, -0.9)]),
+        # Left inner quay lantern reflection (x=496)
+        (496, 518, 64, 11, 4.3, -2.1, [(528, 8, 1.2, 3.7, -0.8), (552, 10, 1.3, 5.1, -2.5)]),
+        # Right inner quay lantern reflection (x=854)
+        (854, 518, 64, 11, 5.7, -3.8, [(528, 8, 1.2, 4.3, -1.7), (552, 10, 1.3, 5.9, -3.1)]),
+    ]
+    col_color = "#ffe49e" if is_dark else "#fff0c8"
+    groups = []
+    for cx, top_y, h, w, dur, delay, ripples in columns:
+        rip_xml = "\n          ".join(
+            f'<ellipse cx="{cx}" cy="{ry_pos}" rx="{rx}" ry="{ry}" fill="{col_color}" '
+            f'class="beacon-refl-ripple" style="animation-duration:{r_dur:.1f}s;animation-delay:{r_del:.1f}s"/>'
+            for ry_pos, rx, ry, r_dur, r_del in ripples
+        )
+        groups.append(
+            f'<g class="beacon-refl-breath" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">\n'
+            f'          <rect x="{cx - w // 2}" y="{top_y}" width="{w}" height="{h}" rx="{w // 2}" fill="url(#beaconReflGrad)"/>\n'
+            f'          {rip_xml}\n'
+            f'        </g>'
+        )
+    inner = "\n        ".join(groups)
+    return f'<g id="beacon-water-reflections" opacity="{group_op}" style="mix-blend-mode:screen" filter="url(#blurTight)">\n        {inner}\n      </g>'
 
 
 def build_stars() -> str:
@@ -432,10 +518,12 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     <g id="coastal-gulls" opacity="0.82">
       {gulls_xml}
     </g>"""
+            mode_reduced = """.gull-a { transform: translate(60px, -8px); opacity: 0.72; }
+      .gull-b { transform: translate(80px, 6px); opacity: 0.68; }"""
         else:
             mode_css = ""
             mode_fx = ""
-        mode_reduced = ""
+            mode_reduced = ""
 
     if is_home:
         shimmer_xml = build_water_shimmer(is_dark)
@@ -467,6 +555,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
         home_css = ""
         home_reduced = ""
 
+    dock_water_xml = build_dock_water_motion(is_dark, is_home)
+    beacon_refl_xml = build_beacon_water_reflections(is_dark, is_home)
+
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
   <defs>
 {defs_mode}
@@ -475,11 +566,21 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       <stop offset="65%" stop-color="{"#668ea6" if is_dark else "#f0d8be"}" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="{"#2b4a5e" if is_dark else "#d8c4b0"}" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="hullSheenGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{"#d4ecf8" if is_dark else "#fff4da"}" stop-opacity="{"0.30" if is_dark else "0.34"}"/>
+      <stop offset="55%" stop-color="{"#9ecae0" if is_dark else "#ffdca8"}" stop-opacity="{"0.14" if is_dark else "0.16"}"/>
+      <stop offset="100%" stop-color="{"#4a7a96" if is_dark else "#e8c494"}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beaconReflGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="{"#ffe8a6" if is_dark else "#fff2cc"}" stop-opacity="{"0.42" if is_dark else "0.34"}"/>
+      <stop offset="48%" stop-color="{"#e8a848" if is_dark else "#ffd68a"}" stop-opacity="{"0.20" if is_dark else "0.16"}"/>
+      <stop offset="100%" stop-color="{"#8a5614" if is_dark else "#e6b468"}" stop-opacity="0"/>
+    </linearGradient>
 {surface_grad}
   </defs>
 
   <style>
-    /* Gentle Harbour Sea-Mist, Ship Wakes and Hull Ripples */
+    /* Gentle Harbour Sea-Mist, Ship Wakes, Dockside Water Motion, Beacon Reflections and Hull Ripples */
     @keyframes mistDrift {{
       0%, 100% {{ transform: translateX(-28px); opacity: 0.44; }}
       50% {{ transform: translateX(32px); opacity: 0.80; }}
@@ -494,17 +595,46 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       80% {{ opacity: 0.12; }}
       100% {{ transform: scale(1.18); opacity: 0; }}
     }}
+    @keyframes dockSloshA {{
+      0%, 100% {{ transform: translateX(-3.5px); stroke-dashoffset: 24; opacity: 0.16; }}
+      50% {{ transform: translateX(4.0px); stroke-dashoffset: 0; opacity: 0.44; }}
+    }}
+    @keyframes dockSloshB {{
+      0%, 100% {{ transform: translateX(4.5px); stroke-dashoffset: 0; opacity: 0.18; }}
+      50% {{ transform: translateX(-3.5px); stroke-dashoffset: 24; opacity: 0.40; }}
+    }}
+    @keyframes hullSheenUndulate {{
+      0%, 100% {{ transform: translateX(-3.2px) scaleX(0.94); opacity: 0.34; }}
+      50% {{ transform: translateX(3.6px) scaleX(1.07); opacity: 0.72; }}
+    }}
+    @keyframes beaconReflBreath {{
+      0%, 100% {{ opacity: 0.54; transform: scaleX(0.94); }}
+      50% {{ opacity: 0.96; transform: scaleX(1.08); }}
+    }}
+    @keyframes beaconReflRipple {{
+      0%, 100% {{ transform: translateX(-2.6px) scaleX(0.84); opacity: 0.22; }}
+      50% {{ transform: translateX(2.8px) scaleX(1.14); opacity: 0.62; }}
+    }}
 {mode_css}
 {home_css}
     .wake-flow-1 {{ stroke-dasharray: 12 14 7 15 6 10; animation: wakeFlow 8.3s linear infinite; }}
     .wake-flow-2 {{ stroke-dasharray: 10 16 6 14 8 10; animation: wakeFlow 9.7s linear infinite -3.1s; }}
     .hull-ripple {{ transform-box: fill-box; transform-origin: center; animation: hullRipple 7.1s ease-out infinite; }}
+    .dock-slosh-a {{ stroke-dasharray: 14 10 8 12; animation: dockSloshA 5.3s ease-in-out infinite; }}
+    .dock-slosh-b {{ stroke-dasharray: 11 13 7 11; animation: dockSloshB 6.7s ease-in-out infinite; }}
+    .hull-sheen {{ transform-box: fill-box; transform-origin: center; animation: hullSheenUndulate 6.7s ease-in-out infinite; }}
+    .beacon-refl-breath {{ transform-box: fill-box; transform-origin: center; animation: beaconReflBreath 5.9s ease-in-out infinite; }}
+    .beacon-refl-ripple {{ transform-box: fill-box; transform-origin: center; animation: beaconReflRipple 5.3s ease-in-out infinite; }}
     .mist-drift {{ animation: mistDrift 41.3s ease-in-out infinite; }}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
       .mist-drift {{ opacity: 0.58; }}
       .hull-ripple {{ opacity: 0.16; }}
+      .dock-slosh-a, .dock-slosh-b {{ opacity: 0.24; transform: none; }}
+      .hull-sheen {{ opacity: 0.34; transform: none; }}
+      .beacon-refl-breath {{ opacity: 0.65; transform: none; }}
+      .beacon-refl-ripple {{ opacity: 0.36; transform: none; }}
       {mode_reduced}
       {home_reduced}
     }}
@@ -517,7 +647,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"{img_filter}/>
     {mode_fx}
 
-    <!-- 3. Subtle Ship Wakes and Moored-Hull Water Ripples -->
+    <!-- 3. Subtle Ship Wakes, Dockside Water Motion, Beacon Reflections and Moored-Hull Ripples -->
+    {beacon_refl_xml}
+    {dock_water_xml}
     <g id="ship-water-fx" style="mix-blend-mode:screen" filter="url(#blurTight)">
       <!-- Central sailing swan-ship: gentle moving V-wake flowing aft (right-to-left) -->
       <path d="M 654 520 Q 598 522 505 514" fill="none" stroke="{"#c4e0f0" if is_dark else "#fff5e2"}"
