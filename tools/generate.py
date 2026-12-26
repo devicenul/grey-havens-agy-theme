@@ -200,6 +200,29 @@ def check_wcag(theme: dict) -> bool:
     return ok
 
 
+def build_lighthouse_mist_halos(is_dark: bool, is_home: bool) -> str:
+    """Soft directional lighthouse mist-halo glow right beside both lighthouse towers (x=418, x=938), synced to 5.3s & 6.7s."""
+    op = ("0.72" if is_home else "0.38") if is_dark else ("0.28" if is_home else "0.16")
+    return (
+        f'<g id="lighthouse-mist-halos" opacity="{op}" style="mix-blend-mode:screen">\n'
+        f'      <!-- Left lighthouse tower directional harbour mist glow (x=418, synced to 5.3s / -0.7s) -->\n'
+        f'      <g transform="translate(418,314)">\n'
+        f'        <g class="lh-mist-left" style="animation-duration:5.3s;animation-delay:-0.7s">\n'
+        f'          <ellipse cx="44" cy="8" rx="82" ry="30" fill="url(#lighthouseMistHalo)"/>\n'
+        f'          <ellipse cx="-16" cy="4" rx="46" ry="22" fill="url(#lighthouseMistHalo)" opacity="0.56"/>\n'
+        f'        </g>\n'
+        f'      </g>\n'
+        f'      <!-- Right lighthouse tower directional harbour mist glow (x=938, synced to 6.7s / -2.9s) -->\n'
+        f'      <g transform="translate(938,314)">\n'
+        f'        <g class="lh-mist-right" style="animation-duration:6.7s;animation-delay:-2.9s">\n'
+        f'          <ellipse cx="-44" cy="8" rx="82" ry="30" fill="url(#lighthouseMistHalo)"/>\n'
+        f'          <ellipse cx="16" cy="4" rx="46" ry="22" fill="url(#lighthouseMistHalo)" opacity="0.56"/>\n'
+        f'        </g>\n'
+        f'      </g>\n'
+        f'    </g>'
+    )
+
+
 def build_harbour_beacons() -> str:
     """Differentiated lighthouse tower breathing, quay lantern flicker, and tide-bobbing ship deck lanterns."""
     # (cx, cy, r_core, r_halo, dur, delay, cls)
@@ -557,10 +580,16 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
 
     dock_water_xml = build_dock_water_motion(is_dark, is_home)
     beacon_refl_xml = build_beacon_water_reflections(is_dark, is_home)
+    lh_mist_xml = build_lighthouse_mist_halos(is_dark, is_home)
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
   <defs>
 {defs_mode}
+    <radialGradient id="lighthouseMistHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{"#ffe9a8" if is_dark else "#fff4d4"}" stop-opacity="{"0.46" if is_dark else "0.44"}"/>
+      <stop offset="44%" stop-color="{"#e6ad50" if is_dark else "#f2cc85"}" stop-opacity="{"0.18" if is_dark else "0.16"}"/>
+      <stop offset="100%" stop-color="{"#966218" if is_dark else "#d8a65a"}" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="seaMistGrad" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="{"#a4c8d8" if is_dark else "#ffeed6"}" stop-opacity="{"0.14" if is_dark else "0.22"}"/>
       <stop offset="65%" stop-color="{"#668ea6" if is_dark else "#f0d8be"}" stop-opacity="0.06"/>
@@ -615,8 +644,18 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       0%, 100% {{ transform: translateX(-2.6px) scaleX(0.84); opacity: 0.22; }}
       50% {{ transform: translateX(2.8px) scaleX(1.14); opacity: 0.62; }}
     }}
+    @keyframes lhMistLeft {{
+      0%, 100% {{ transform: translateX(-3px) scale(0.92); opacity: 0.56; }}
+      50% {{ transform: translateX(7px) scale(1.09); opacity: 1.00; }}
+    }}
+    @keyframes lhMistRight {{
+      0%, 100% {{ transform: translateX(3px) scale(0.92); opacity: 0.56; }}
+      50% {{ transform: translateX(-7px) scale(1.09); opacity: 1.00; }}
+    }}
 {mode_css}
 {home_css}
+    .lh-mist-left {{ transform-box: fill-box; transform-origin: left center; animation: lhMistLeft 5.3s ease-in-out infinite; }}
+    .lh-mist-right {{ transform-box: fill-box; transform-origin: right center; animation: lhMistRight 6.7s ease-in-out infinite; }}
     .wake-flow-1 {{ stroke-dasharray: 12 14 7 15 6 10; animation: wakeFlow 8.3s linear infinite; }}
     .wake-flow-2 {{ stroke-dasharray: 10 16 6 14 8 10; animation: wakeFlow 9.7s linear infinite -3.1s; }}
     .hull-ripple {{ transform-box: fill-box; transform-origin: center; animation: hullRipple 7.1s ease-out infinite; }}
@@ -635,6 +674,7 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       .hull-sheen {{ opacity: 0.34; transform: none; }}
       .beacon-refl-breath {{ opacity: 0.65; transform: none; }}
       .beacon-refl-ripple {{ opacity: 0.36; transform: none; }}
+      .lh-mist-left, .lh-mist-right {{ opacity: 0.72; transform: none; }}
       {mode_reduced}
       {home_reduced}
     }}
@@ -645,6 +685,8 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
   <g transform="translate(0, {y_shift})">
     <!-- 1. Photorealistic Grey Havens Matte Painting Base -->
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"{img_filter}/>
+    <!-- 1b. Soft Directional Lighthouse Mist-Halo Glow -->
+    {lh_mist_xml}
     {mode_fx}
 
     <!-- 3. Subtle Ship Wakes, Dockside Water Motion, Beacon Reflections and Moored-Hull Ripples -->
