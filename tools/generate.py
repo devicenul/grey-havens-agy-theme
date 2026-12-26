@@ -202,7 +202,7 @@ def check_wcag(theme: dict) -> bool:
 
 def build_lighthouse_mist_halos(is_dark: bool, is_home: bool) -> str:
     """Soft directional lighthouse mist-halo glow right beside both lighthouse towers (x=418, x=938), synced to 5.3s & 6.7s."""
-    op = ("0.72" if is_home else "0.38") if is_dark else ("0.28" if is_home else "0.16")
+    op = ("0.72" if is_home else "0.48") if is_dark else ("0.34" if is_home else "0.46")
     return (
         f'<g id="lighthouse-mist-halos" opacity="{op}" style="mix-blend-mode:screen">\n'
         f'      <!-- Left lighthouse tower directional harbour mist glow (x=418, synced to 5.3s / -0.7s) -->\n'
@@ -287,8 +287,8 @@ def build_dock_water_motion(is_dark: bool, is_home: bool) -> str:
     """Gentle dockside waterline slosh arcs, piling laps, and reflected hull/lantern water-sheen under both moored boats."""
     slosh_hi = "#c2e0f0" if is_dark else "#fff4df"
     slosh_lo = "#9ec4da" if is_dark else "#ffe4be"
-    slosh_op = ("0.82" if is_dark else "0.86") if is_home else ("0.44" if is_dark else "0.48")
-    sheen_op = ("0.74" if is_dark else "0.78") if is_home else ("0.38" if is_dark else "0.42")
+    slosh_op = ("0.82" if is_dark else "0.86") if is_home else ("0.62" if is_dark else "0.82")
+    sheen_op = ("0.74" if is_dark else "0.78") if is_home else ("0.58" if is_dark else "0.76")
 
     # (path_d, stroke_color, stroke_width, cls, dur, delay)
     arcs = [
@@ -335,7 +335,7 @@ def build_dock_water_motion(is_dark: bool, is_home: bool) -> str:
 
 def build_beacon_water_reflections(is_dark: bool, is_home: bool) -> str:
     """Softly shifting vertical/rippling reflection streaks beneath the two lighthouse towers and quay lanterns."""
-    group_op = ("0.80" if is_home else "0.46") if is_dark else ("0.34" if is_home else "0.20")
+    group_op = ("0.80" if is_home else "0.56") if is_dark else ("0.34" if is_home else "0.54")
     # Synced to lighthouse-breath (5.3s/-0.7s, 6.7s/-2.9s) and quay-flicker (4.3s/-2.1s, 5.7s/-3.8s)
     # (cx, top_y, height, base_w, dur, delay, ripples)
     columns = [
@@ -399,21 +399,24 @@ def build_water_shimmer(is_dark: bool) -> str:
     )
 
 
-def build_departing_ship(is_dark: bool) -> str:
-    """Gentle distant departing white Elven swan-ship sailing into the western mist (Home only)."""
+def build_departing_ship(is_dark: bool, is_home: bool) -> str:
+    """Gentle distant departing white Elven swan-ship sailing into the western mist."""
     sail = "#d8ebf5" if is_dark else "#fffaf0"
-    hull = "#b8d6e8" if is_dark else "#f5ecde"
-    wake = "#a8d2e8" if is_dark else "#ffe8c6"
+    sail_trim = "#6a90ad" if is_dark else "#8c6848"
+    hull = "#9ec4dc" if is_dark else "#5c3b22"
+    hull_rim = "#d0e6f5" if is_dark else "#3b2312"
+    wake = "#a8d2e8" if is_dark else "#fff4dc"
+    calm_cls = "" if is_home else ' class="calm-hide"'
     return (
-        f'<g id="departing-ship" transform="translate(620, 452)">\n'
+        f'<g id="departing-ship"{calm_cls} transform="translate(620, 452)">\n'
         f'        <g class="ship-depart">\n'
         f'          <!-- Tiny shimmering waterline reflection -->\n'
-        f'          <ellipse cx="0" cy="3.4" rx="13" ry="1.6" fill="{wake}" opacity="0.45"/>\n'
+        f'          <ellipse cx="0" cy="3.4" rx="13" ry="1.6" fill="{wake}" opacity="0.52"/>\n'
         f'          <!-- Curved swan-prowed Elven hull -->\n'
-        f'          <path d="M -11 1.5 Q -3 4.2 8 1.5 Q 11 -0.6 11.5 -3.6 Q 10.2 -3.8 9.2 -1.8 Q 6 0.8 -9 0.4 Z" fill="{hull}"/>\n'
-        f'          <!-- Graceful billowing white sail -->\n'
-        f'          <path d="M -1 0.5 Q 4 -7.5 1 -15.5 Q -5 -8.5 -4.5 0.5 Z" fill="{sail}"/>\n'
-        f'          <path d="M 2.5 0.5 Q 6.5 -5.2 4.5 -11.5 Q 1 -6.2 1.2 0.5 Z" fill="{sail}" opacity="0.84"/>\n'
+        f'          <path d="M -11 1.5 Q -3 4.2 8 1.5 Q 11 -0.6 11.5 -3.6 Q 10.2 -3.8 9.2 -1.8 Q 6 0.8 -9 0.4 Z" fill="{hull}" stroke="{hull_rim}" stroke-width="0.45"/>\n'
+        f'          <!-- Graceful billowing white sail with subtle shaded edge trim -->\n'
+        f'          <path d="M -1 0.5 Q 4 -7.5 1 -15.5 Q -5 -8.5 -4.5 0.5 Z" fill="{sail}" stroke="{sail_trim}" stroke-width="0.65" stroke-linejoin="round"/>\n'
+        f'          <path d="M 2.5 0.5 Q 6.5 -5.2 4.5 -11.5 Q 1 -6.2 1.2 0.5 Z" fill="{sail}" stroke="{sail_trim}" stroke-width="0.55" stroke-linejoin="round" opacity="0.88"/>\n'
         f"        </g>\n"
         f"      </g>"
     )
@@ -511,9 +514,9 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
       </feComponentTransfer>
     </filter>"""
 
-        if is_home:
-            gulls_xml = build_gulls()
-            mode_css = """    @keyframes gullGlideA {
+        gulls_xml = build_gulls()
+        gulls_calm_cls = "" if is_home else ' class="calm-hide"'
+        mode_css = """    @keyframes gullGlideA {
       0% { transform: translate(-80px, 10px); opacity: 0; }
       14% { opacity: 0.88; }
       55% { transform: translate(110px, -16px); opacity: 0.88; }
@@ -536,47 +539,39 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     .gull-a { animation: gullGlideA 41.3s ease-in-out infinite; }
     .gull-b { animation: gullGlideB 47.9s ease-in-out infinite; }
     .gull-flap { transform-box: fill-box; transform-origin: center; animation: gullFlap 1.31s ease-in-out infinite; }"""
-            mode_fx = f"""
-    <!-- 2. Slow Coastal Gulls (Home only) -->
-    <g id="coastal-gulls" opacity="0.82">
+        mode_fx = f"""
+    <!-- 2. Slow Coastal Gulls -->
+    <g id="coastal-gulls"{gulls_calm_cls} opacity="0.82">
       {gulls_xml}
     </g>"""
-            mode_reduced = """.gull-a { transform: translate(60px, -8px); opacity: 0.72; }
+        mode_reduced = """.gull-a { transform: translate(60px, -8px); opacity: 0.72; }
       .gull-b { transform: translate(80px, 6px); opacity: 0.68; }"""
-        else:
-            mode_css = ""
-            mode_fx = ""
-            mode_reduced = ""
 
-    if is_home:
-        shimmer_xml = build_water_shimmer(is_dark)
-        ship_xml = build_departing_ship(is_dark)
-        home_fx = f"""
-    <!-- 3b. Harbour Water Shimmer Glints & Distant Departing Swan-Ship (Home only) -->
-    <g id="water-shimmer" style="mix-blend-mode:screen" filter="url(#blurTight)">
+    shimmer_xml = build_water_shimmer(is_dark)
+    ship_xml = build_departing_ship(is_dark, is_home)
+    shimmer_calm_cls = "" if is_home else ' class="calm-hide"'
+    home_fx = f"""
+    <!-- 3b. Harbour Water Shimmer Glints & Distant Departing Swan-Ship -->
+    <g id="water-shimmer"{shimmer_calm_cls} style="mix-blend-mode:screen" filter="url(#blurTight)">
       {shimmer_xml}
     </g>
     {ship_xml}"""
-        home_css = """    @keyframes waterGlint {
+    home_css = """    @keyframes waterGlint {
       0%, 100% { opacity: 0.08; transform: scaleX(0.75); }
       45% { opacity: 0.56; transform: scaleX(1.16); }
       75% { opacity: 0.22; transform: scaleX(0.92); }
     }
     @keyframes shipDepart {
       0% { transform: translate(0px, 0px) scale(1.0); opacity: 0; }
-      12% { opacity: 0.72; }
-      55% { transform: translate(38px, -28px) scale(0.68); opacity: 0.62; }
-      88% { opacity: 0.24; }
-      100% { transform: translate(70px, -48px) scale(0.42); opacity: 0; }
+      12% { opacity: 0.86; }
+      55% { transform: translate(38px, -28px) scale(0.76); opacity: 0.78; }
+      88% { opacity: 0.42; }
+      100% { transform: translate(70px, -48px) scale(0.56); opacity: 0; }
     }
     .water-glint { transform-box: fill-box; transform-origin: center; animation: waterGlint 5.1s ease-in-out infinite; }
-    .ship-depart { transform-box: fill-box; transform-origin: center; animation: shipDepart 89s linear infinite -29s; }"""
-        home_reduced = """.water-glint { opacity: 0.30; transform: none; }
-      .ship-depart { transform: translate(32px, -22px) scale(0.74); opacity: 0.54; }"""
-    else:
-        home_fx = ""
-        home_css = ""
-        home_reduced = ""
+    .ship-depart { transform-box: fill-box; transform-origin: center; animation: shipDepart 59s linear infinite -19s; }"""
+    home_reduced = """.water-glint { opacity: 0.30; transform: none; }
+      .ship-depart { transform: translate(32px, -22px) scale(0.76); opacity: 0.68; }"""
 
     dock_water_xml = build_dock_water_motion(is_dark, is_home)
     beacon_refl_xml = build_beacon_water_reflections(is_dark, is_home)
@@ -654,8 +649,8 @@ def render_svg(b64_img: str, variant: str, surface: str) -> str:
     }}
 {mode_css}
 {home_css}
-    .lh-mist-left {{ transform-box: fill-box; transform-origin: left center; animation: lhMistLeft 5.3s ease-in-out infinite; }}
-    .lh-mist-right {{ transform-box: fill-box; transform-origin: right center; animation: lhMistRight 6.7s ease-in-out infinite; }}
+    .lh-mist-left {{ transform-origin: 0px 0px; animation: lhMistLeft 5.3s ease-in-out infinite; }}
+    .lh-mist-right {{ transform-origin: 0px 0px; animation: lhMistRight 6.7s ease-in-out infinite; }}
     .wake-flow-1 {{ stroke-dasharray: 12 14 7 15 6 10; animation: wakeFlow 8.3s linear infinite; }}
     .wake-flow-2 {{ stroke-dasharray: 10 16 6 14 8 10; animation: wakeFlow 9.7s linear infinite -3.1s; }}
     .hull-ripple {{ transform-box: fill-box; transform-origin: center; animation: hullRipple 7.1s ease-out infinite; }}
