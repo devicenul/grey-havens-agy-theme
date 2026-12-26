@@ -23,7 +23,7 @@
     "cardBorderStrong": "#2a303b59"
   },
   "syntax": {
-    "comment": "#5d6570",
+    "comment": "#555d68",
     "punctuation": "#545b66",
     "property": "#175c73",
     "deleted": "#a8302a",
@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/grey-havens-light-chat.svg",
       "rendering": "auto",
-      "opacity": 0.44
+      "opacity": 0.36
     }
   }
 }

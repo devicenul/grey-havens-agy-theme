@@ -12,7 +12,7 @@ A paired **Light & Dark** Antigravity UI theme set at the western harbour of Mit
 
 - **Light Mode (`grey-havens-light`)** — Grounded warm sea-stone (`#eeeae4`), deep harbour-slate ink (`#1e232b`), twilight sea-blue primary (`#23527c`), burnished brass inline code (`#704914`), and coastal-teal links (`#175c73`).
   - Golden-rose western sunset over the Gulf of Lune with shimmering water reflections and slow coastal gulls.
-- **Dark Mode (`grey-havens-dark`)** — Deep moonlit ocean-indigo (`#0c111b`), silver-mist text (`#e5ecf5`), warm harbour-lantern gold primary (`#ebb966`), starlight-cyan links (`#84c2eb`), and glowing harbour lighthouse beacons & quay lanterns.
+- **Dark Mode (`grey-havens-dark`)** — Deep maritime sea-slate (`#0a1319`), silver-mist text (`#e4eff2`), luminous teal-silver primary (`#72c7d4`), warm harbour-lantern inline code (`#f0cf86`), starlight-cyan links (`#7dd6dc`), and glowing harbour lighthouse beacons & quay lanterns.
 - **The Departing Elven Ship (Both Modes):** A pale white swan-prowed Elven ship glides slowly from the harbour out across the calm sea, shrinking gently in perspective as it fades into the misty western horizon.
 
 All color pairs pass WCAG 2.1 contrast checks automatically, all four SVGs stay under `400 KiB` (zero JS), and `@media (prefers-reduced-motion: reduce)` pauses every animation cleanly.
